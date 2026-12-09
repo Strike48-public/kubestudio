@@ -31,4 +31,12 @@ ignore = [
     # desktop only; drops when wayland-scanner bumps quick-xml >=0.41.
     "RUSTSEC-2026-0194", # quick-xml (quadratic runtime — DoS)
     "RUSTSEC-2026-0195", # quick-xml (unbounded namespace alloc — DoS)
+
+    # Only the openssl-tls connector is affected; we build with rustls-tls.
+    # Do NOT enable openssl-tls while this ignore exists. Drops with
+    # kube >=4.2.1 (or >=5.2.0 on 5.x), tracked in #70.
+    "RUSTSEC-2026-0600", # kube-client (openssl-tls trusts extra CAs)
+
+    # All versions flagged; direct in ks-ui and via kube, dioxus, the SDK
+    "RUSTSEC-2026-0543", # chrono (unmaintained)
 ]

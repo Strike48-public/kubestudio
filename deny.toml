@@ -111,6 +111,20 @@ ignore = [
 
     "RUSTSEC-2026-0194", # quick-xml (quadratic runtime — DoS)
     "RUSTSEC-2026-0195", # quick-xml (unbounded namespace alloc — DoS)
+
+    # ---------------------------------------------------------------------
+    # kube-client 2.0 - direct dep via kube. The advisory covers only the
+    # `openssl-tls` connector; this workspace builds with `rustls-tls`.
+    # Do NOT enable `openssl-tls` while this ignore exists.
+    # Removal trigger: kube >=4.2.1 (or >=5.2.0 on 5.x), tracked in #70.
+    "RUSTSEC-2026-0600", # kube-client (openssl-tls trusts extra CAs)
+
+    # ---------------------------------------------------------------------
+    # chrono 0.4 - direct dep of ks-ui, also pulled by kube, k8s-openapi,
+    # dioxus-server and strike48-connector. All versions are flagged, so
+    # no bump clears it. No vulnerability, unmaintained only.
+    # Removal trigger: ks-ui and those crates move off chrono.
+    "RUSTSEC-2026-0543", # chrono (unmaintained)
 ]
 
 [licenses]
