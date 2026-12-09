@@ -30,9 +30,12 @@ below that no longer reproduce.
 | RUSTSEC-2025-0134 | `rustls-pemfile` | **Upstream-blocked** (Strike48 SDK still uses tonic 0.12) |
 | RUSTSEC-2026-0194 | `quick-xml` 0.39 (DoS) | **Upstream-blocked** (wayland-scanner pins ^0.39; build-time parser, not reachable) |
 | RUSTSEC-2026-0195 | `quick-xml` 0.39 (DoS) | **Upstream-blocked** (same chain as above) |
+| RUSTSEC-2026-0600 | `kube-client` 2.0 | **Not reachable** (`openssl-tls` only; we use `rustls-tls`). Needs the kube upgrade in #70 |
+| RUSTSEC-2026-0543 | `chrono` | **Accepted** (unmaintained, no fixed version) |
 
-7 advisories cleared by version bumps. 14 remain, all upstream-blocked
-on concrete external work tracked below.
+7 advisories cleared by version bumps. 16 remain: 14 upstream-blocked
+on concrete external work, plus `kube-client` and `chrono`, all tracked
+below.
 
 ## GTK3 binding chain (RUSTSEC-2024-0411..0420 less 0417, plus 0370, 0429)
 
@@ -128,6 +131,28 @@ fixed, trusted files that don't cross a trust boundary.
 2.0` no longer pulls `rustls-pemfile` (uses `pem` directly). The
 remaining instance is gated on the Strike48 SDK upgrading to `tonic
 0.13+`, which depends on `rustls-pki-types` directly.
+
+## kube-client (RUSTSEC-2026-0600)
+
+With the `openssl-tls` connector, `kube-client` trusts OpenSSL's default
+CA store in addition to the configured cluster CA.
+
+**Why accepted:** the workspace builds `kube` with `rustls-tls`, which
+trusts only the configured CA. Do not enable `openssl-tls` while the
+ignore exists. To confirm it is still off, this must print nothing:
+
+```bash
+cargo tree --workspace --all-features --target all -e features -i kube-client | grep openssl
+```
+
+**Removal trigger:** `kube >=4.2.1` (or `>=5.2.0` on 5.x), tracked in #70.
+
+## chrono (RUSTSEC-2026-0543)
+
+Unmaintained, no vulnerability reported. Every version is flagged, so no
+bump clears it. `ks-ui` uses it directly, and `kube`, `k8s-openapi`,
+`dioxus-server` and `strike48-connector` pull it in. Drops out when all
+of them move off `chrono`.
 
 ## Out of scope today (not version-bump fixes)
 
